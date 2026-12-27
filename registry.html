@@ -52,12 +52,12 @@
 
   <script>
     const TABLES = {
-      mules:   { file: "mule_public.csv",   columns: ["REG#", "MULES NAME", "OWNERS NAME", "REG. DATE", "TRANSFER DATE"] },
-      donkeys: { file: "donkey_public.csv", columns: ["SEX", "REG#", "JACK/JENNET/GELDING NAMES", "OWNERS NAME", "REG. DATE", "TRANSER DATE"] },
-      members: { file: "member_public.csv", columns: ["AMA Number", "Type of Membership", "First", "Last", "City", "State"] },
-      ssa:     { file: "ssa_public.csv",    columns: ["Purchase Date", "Rider", "Mule/Donkey"] },
-      leva:    { file: "leva_public.csv",   columns: ["Purchase Date", "Rider", "Mule/Donkey"] }
-    };
+  mules:   { file: "mule_public.csv",   columns: ["REG#", "MULES NAME", "OWNERS NAME", "REG. DATE", "TRANSFER DATE"] },
+  donkeys: { file: "donkey_public.csv", columns: ["SEX", "REG#", "JACK/JENNET/GELDING NAMES", "OWNERS NAME", "REG. DATE", "TRANSER DATE"] },
+  members: { file: "member_public.csv", columns: ["AMA Number", "Type of Membership", "Date", "First", "Last"] },
+  ssa:     { file: "ssa_public.csv",    columns: ["Purchase Date", "Rider", "Mule/Donkey"] },
+  leva:    { file: "leva_public.csv",   columns: ["Purchase Date", "Rider", "Mule/Donkey"] }
+};
 
     let activeTab = "mules";
     const cache = {};
