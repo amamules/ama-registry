@@ -64,47 +64,64 @@
   </main>
 
   <script>
-    // Replace these sample rows with your real registry records
-    const registryData = [
-      { id: "AMA-0001", name: "Sample Mule A", type: "Mule", year: 2021, height: "15.1 hh", owner: "Example Owner" },
-      { id: "AMA-0002", name: "Sample Donkey B", type: "Donkey", year: 2020, height: "44\"", owner: "Example Owner 2" },
-      { id: "AMA-0003", name: "Sample Gelding C", type: "Gelding", year: 2019, height: "14.3 hh", owner: "Example Owner 3" }
-    ];
+  let registryData = [];
+  const tbody = document.getElementById("registryBody");
+  const searchInput = document.getElementById("searchInput");
+  const typeFilter = document.getElementById("typeFilter");
 
-    const tbody = document.getElementById("registryBody");
-    const searchInput = document.getElementById("searchInput");
-    const typeFilter = document.getElementById("typeFilter");
-
-    function renderTable() {
-      const q = searchInput.value.toLowerCase();
-      const t = typeFilter.value;
-
-      const filtered = registryData.filter(row => {
-        const matchesText =
-          row.id.toLowerCase().includes(q) ||
-          row.name.toLowerCase().includes(q) ||
-          row.owner.toLowerCase().includes(q) ||
-          String(row.year).includes(q);
-        const matchesType = !t || row.type === t;
-        return matchesText && matchesType;
+  // Minimal CSV parser that handles quoted fields (e.g. names with commas)
+  function parseCSV(text) {
+    const lines = text.trim().split(/\r?\n/);
+    const headers = lines[0].split(",").map(h => h.trim());
+    return lines.slice(1).filter(Boolean).map(line => {
+      const values = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
+      const row = {};
+      headers.forEach((h, i) => {
+        row[h] = (values[i] || "").replace(/^"|"$/g, "").replace(/""/g, '"').trim();
       });
+      return row;
+    });
+  }
 
-      tbody.innerHTML = filtered.length
-        ? filtered.map(r => `
-            <tr>
-              <td>${r.id}</td>
-              <td><strong>${r.name}</strong></td>
-              <td>${r.type}</td>
-              <td>${r.year}</td>
-              <td>${r.height}</td>
-              <td>${r.owner}</td>
-            </tr>`).join("")
-        : `<tr><td colspan="6" style="text-align:center; color:#64748b;">No matching records found.</td></tr>`;
-    }
+  function renderTable() {
+    const q = searchInput.value.toLowerCase();
+    const t = typeFilter.value;
 
-    searchInput.addEventListener("input", renderTable);
-    typeFilter.addEventListener("change", renderTable);
-    renderTable();
-  </script>
+    const filtered = registryData.filter(row => {
+      const matchesText =
+        (row.id || "").toLowerCase().includes(q) ||
+        (row.name || "").toLowerCase().includes(q) ||
+        (row.owner || "").toLowerCase().includes(q) ||
+        (row.year || "").toLowerCase().includes(q);
+      const matchesType = !t || row.type === t;
+      return matchesText && matchesType;
+    });
+
+    tbody.innerHTML = filtered.length
+      ? filtered.map(r => `
+          <tr>
+            <td>${r.id || ""}</td>
+            <td><strong>${r.name || ""}</strong></td>
+            <td>${r.type || ""}</td>
+            <td>${r.year || ""}</td>
+            <td>${r.height || ""}</td>
+            <td>${r.owner || ""}</td>
+          </tr>`).join("")
+      : `<tr><td colspan="6" style="text-align:center; color:#64748b;">No matching records found.</td></tr>`;
+  }
+
+  fetch("registry.csv")
+    .then(res => res.text())
+    .then(text => {
+      registryData = parseCSV(text);
+      renderTable();
+    })
+    .catch(() => {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#b91c1c;">Could not load registry.csv.</td></tr>`;
+    });
+
+  searchInput.addEventListener("input", renderTable);
+  typeFilter.addEventListener("change", renderTable);
+</script>
 </body>
 </html>
