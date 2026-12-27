@@ -5,62 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMA Registry</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8f9fa; color: #212529; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8f9fa; color: #212529; line-height: 1.5; }
     header { background: #1e293b; color: #fff; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    header h1 { margin: 0; font-size: 1.4rem; }
     header a { color: #cbd5e1; text-decoration: none; font-size: 0.95rem; }
+    header a:hover { color: #fff; }
+    .jump-links { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0.75rem 1.5rem; position: sticky; top: 0; z-index: 10; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+    .jump-links a { color: #2563eb; text-decoration: none; font-weight: 500; font-size: 0.92rem; }
+    .jump-links a:hover { text-decoration: underline; }
     main { max-width: 1150px; margin: 2rem auto; padding: 0 1.5rem; }
-    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
-    .tab-btn { padding: 0.55rem 1rem; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; font-weight: 500; color: #334155; }
-    .tab-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-    .search-bar { width: 100%; max-width: 420px; padding: 0.6rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; margin-bottom: 1rem; box-sizing: border-box; }
-    .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem; }
-    th, td { padding: 0.65rem 0.9rem; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
-    th { background: #f1f5f9; font-weight: 600; color: #334155; }
+    .registry-section { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 1px 2px rgba(0,0,0,0.03); scroll-margin-top: 3.5rem; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+    .section-header h2 { margin: 0; font-size: 1.25rem; color: #0f172a; }
+    .search-bar { width: 100%; max-width: 340px; padding: 0.5rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem; box-sizing: border-box; }
+    .table-wrap { overflow-x: auto; max-height: 450px; border: 1px solid #e2e8f0; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+    th, td { padding: 0.6rem 0.85rem; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+    th { background: #f1f5f9; font-weight: 600; color: #334155; position: sticky; top: 0; z-index: 1; }
     tr:last-child td { border-bottom: none; }
-    .meta { margin-top: 0.6rem; font-size: 0.85rem; color: #64748b; }
+    .meta { margin-top: 0.5rem; font-size: 0.82rem; color: #64748b; }
   </style>
 </head>
 <body>
   <header>
-    <h1 style="margin:0; font-size:1.4rem;">American Mule Association Registry</h1>
+    <h1>American Mule Association Registry</h1>
     <nav>
       <a href="index.html">Home</a> &nbsp;|&nbsp;
       <a href="rulebook.html">Rulebook</a>
     </nav>
   </header>
 
-  <main>
-    <div class="tabs" id="tabs">
-      <button class="tab-btn active" data-tab="mules">Mules</button>
-      <button class="tab-btn" data-tab="donkeys">Donkeys</button>
-      <button class="tab-btn" data-tab="members">Members</button>
-      <button class="tab-btn" data-tab="ssa">SSA</button>
-      <button class="tab-btn" data-tab="leva">LEVA</button>
-    </div>
+  <nav class="jump-links">
+    <a href="#sec-mules">Mules</a>
+    <a href="#sec-donkeys">Donkeys</a>
+    <a href="#sec-members">Members</a>
+    <a href="#sec-ssa">SSA</a>
+    <a href="#sec-leva">LEVA</a>
+  </nav>
 
-    <input type="text" id="searchInput" class="search-bar" placeholder="Search current table..." />
-
-    <div class="table-wrap">
-      <table>
-        <thead id="tableHead"></thead>
-        <tbody id="tableBody"></tbody>
-      </table>
-    </div>
-    <div class="meta" id="rowCount"></div>
-  </main>
+  <main id="registryContainer"></main>
 
   <script>
-    const TABLES = {
-  mules:   { file: "mule_public.csv",   columns: ["REG#", "MULES NAME", "OWNERS NAME", "REG. DATE", "TRANSFER DATE"] },
-  donkeys: { file: "donkey_public.csv", columns: ["SEX", "REG#", "JACK/JENNET/GELDING NAMES", "OWNERS NAME", "REG. DATE", "TRANSER DATE"] },
-  members: { file: "member_public.csv", columns: ["AMA Number", "Type of Membership", "Date", "First", "Last"] },
-  ssa:     { file: "ssa_public.csv",    columns: ["Purchase Date", "Rider", "Mule/Donkey"] },
-  leva:    { file: "leva_public.csv",   columns: ["Purchase Date", "Rider", "Mule/Donkey"] }
-};
-
-    let activeTab = "mules";
-    const cache = {};
+    const TABLES = [
+      { id: "mules",   title: "Mules",   file: "mule_public.csv",   columns: ["REG#", "MULES NAME", "OWNERS NAME", "REG. DATE", "TRANSFER DATE"] },
+      { id: "donkeys", title: "Donkeys", file: "donkey_public.csv", columns: ["SEX", "REG#", "JACK/JENNET/GELDING NAMES", "OWNERS NAME", "REG. DATE", "TRANSER DATE"] },
+      { id: "members", title: "Members", file: "member_public.csv", columns: ["AMA Number", "Type of Membership", "Date", "First", "Last"] },
+      { id: "ssa",     title: "SSA",     file: "ssa_public.csv",    columns: ["Purchase Date", "Rider", "Mule/Donkey"] },
+      { id: "leva",    title: "LEVA",    file: "leva_public.csv",   columns: ["Purchase Date", "Rider", "Mule/Donkey"] }
+    ];
 
     function parseCSV(text) {
       const lines = text.trim().split(/\r?\n/);
@@ -90,45 +82,77 @@
       });
     }
 
-    function render() {
-      const cfg = TABLES[activeTab];
-      const rows = cache[activeTab] || [];
-      const q = document.getElementById("searchInput").value.toLowerCase();
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-      document.getElementById("tableHead").innerHTML =
-        `<tr>${cfg.columns.map(c => `<th>${c}</th>`).join("")}</tr>`;
+    const container = document.getElementById("registryContainer");
 
-      const filtered = rows.filter(r =>
-        cfg.columns.some(c => (r[c] || "").toLowerCase().includes(q))
-      );
+    TABLES.forEach(cfg => {
+      const section = document.createElement("section");
+      section.className = "registry-section";
+      section.id = `sec-${cfg.id}`;
+      section.innerHTML = `
+        <div class="section-header">
+          <h2>${cfg.title}</h2>
+          <input type="text" class="search-bar" id="search-${cfg.id}" placeholder="Search ${cfg.title}..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>${cfg.columns.map(c => `<th>${escapeHTML(c)}</th>`).join("")}</tr>
+            </thead>
+            <tbody id="body-${cfg.id}">
+              <tr><td colspan="${cfg.columns.length}" style="text-align:center; color:#64748b;">Loading ${cfg.title}...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="meta" id="count-${cfg.id}"></div>
+      `;
+      container.appendChild(section);
 
-      const display = filtered.slice(0, 500);
-      document.getElementById("tableBody").innerHTML = display.length
-        ? display.map(r => `<tr>${cfg.columns.map(c => `<td>${r[c] || ""}</td>`).join("")}</tr>`).join("")
-        : `<tr><td colspan="${cfg.columns.length}" style="text-align:center; color:#64748b;">No matching records found.</td></tr>`;
+      const searchInput = section.querySelector(`#search-${cfg.id}`);
+      const tbody = section.querySelector(`#body-${cfg.id}`);
+      const countEl = section.querySelector(`#count-${cfg.id}`);
+      let rows = [];
 
-      document.getElementById("rowCount").textContent =
-        filtered.length > 500
+      function renderRows() {
+        const q = searchInput.value.toLowerCase();
+        const filtered = rows.filter(r =>
+          cfg.columns.some(c => (r[c] || "").toLowerCase().includes(q))
+        );
+        const display = filtered.slice(0, 500);
+
+        tbody.innerHTML = display.length
+          ? display.map(r =>
+              `<tr>${cfg.columns.map(c => `<td>${escapeHTML(r[c] || "")}</td>`).join("")}</tr>`
+            ).join("")
+          : `<tr><td colspan="${cfg.columns.length}" style="text-align:center; color:#64748b;">No matching records found.</td></tr>`;
+
+        countEl.textContent = filtered.length > 500
           ? `Showing first 500 of ${filtered.length} matching records. Type to narrow your search.`
           : `Showing ${filtered.length} record${filtered.length === 1 ? "" : "s"}.`;
-    }
-
-    async function loadTab(tab) {
-      activeTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      if (!cache[tab]) {
-        const res = await fetch(TABLES[tab].file);
-        cache[tab] = parseCSV(await res.text());
       }
-      render();
-    }
 
-    document.getElementById("tabs").addEventListener("click", e => {
-      if (e.target.dataset.tab) loadTab(e.target.dataset.tab);
+      searchInput.addEventListener("input", renderRows);
+
+      fetch(cfg.file)
+        .then(res => {
+          if (!res.ok) throw new Error("Failed to load");
+          return res.text();
+        })
+        .then(text => {
+          rows = parseCSV(text);
+          renderRows();
+        })
+        .catch(() => {
+          tbody.innerHTML = `<tr><td colspan="${cfg.columns.length}" style="text-align:center; color:#b91c1c;">Could not load ${cfg.file}.</td></tr>`;
+        });
     });
-    document.getElementById("searchInput").addEventListener("input", render);
-
-    loadTab("mules");
   </script>
 </body>
 </html>
