@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMA Registry List</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8f9fa; color: #212529; }
+    header { background: #1e293b; color: #fff; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    header a { color: #cbd5e1; text-decoration: none; font-size: 0.95rem; }
+    main { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+    .controls { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    input, select { padding: 0.6rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
+    input { flex: 1; min-width: 240px; }
+    .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f1f5f9; font-weight: 600; color: #334155; }
+    tr:last-child td { border-bottom: none; }
+    .note { margin-top: 1rem; font-size: 0.875rem; color: #475569; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 style="margin:0; font-size:1.4rem;">AMA Registry List</h1>
+    <nav>
+      <a href="index.html">Home</a> &nbsp;|&nbsp;
+      <a href="rulebook.html">Rulebook</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Search by name, AMA #, sire/dam, or owner..." />
+      <select id="typeFilter">
+        <option value="">All Types</option>
+        <option value="Mule">Mule</option>
+        <option value="Donkey">Donkey</option>
+        <option value="Jack">Jack</option>
+        <option value="Jennet">Jennet</option>
+        <option value="Gelding">Gelding</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>AMA #</th>
+            <th>Animal Name</th>
+            <th>Type</th>
+            <th>Foaling Year</th>
+            <th>Height</th>
+            <th>Owner</th>
+          </tr>
+        </thead>
+        <tbody id="registryBody"></tbody>
+      </table>
+    </div>
+
+    <p class="note">
+      Note: Under AMA Rule 14, all mules, jacks, jennets, and geldings must be registered with the AMA before being shown in any approved show to be eligible for AMA points. Transfer of ownership must be received within 45 days of sale ($10.00 members / $40.00 non-members).
+    </p>
+  </main>
+
+  <script>
+    // Replace these sample rows with your real registry records
+    const registryData = [
+      { id: "AMA-0001", name: "Sample Mule A", type: "Mule", year: 2021, height: "15.1 hh", owner: "Example Owner" },
+      { id: "AMA-0002", name: "Sample Donkey B", type: "Donkey", year: 2020, height: "44\"", owner: "Example Owner 2" },
+      { id: "AMA-0003", name: "Sample Gelding C", type: "Gelding", year: 2019, height: "14.3 hh", owner: "Example Owner 3" }
+    ];
+
+    const tbody = document.getElementById("registryBody");
+    const searchInput = document.getElementById("searchInput");
+    const typeFilter = document.getElementById("typeFilter");
+
+    function renderTable() {
+      const q = searchInput.value.toLowerCase();
+      const t = typeFilter.value;
+
+      const filtered = registryData.filter(row => {
+        const matchesText =
+          row.id.toLowerCase().includes(q) ||
+          row.name.toLowerCase().includes(q) ||
+          row.owner.toLowerCase().includes(q) ||
+          String(row.year).includes(q);
+        const matchesType = !t || row.type === t;
+        return matchesText && matchesType;
+      });
+
+      tbody.innerHTML = filtered.length
+        ? filtered.map(r => `
+            <tr>
+              <td>${r.id}</td>
+              <td><strong>${r.name}</strong></td>
+              <td>${r.type}</td>
+              <td>${r.year}</td>
+              <td>${r.height}</td>
+              <td>${r.owner}</td>
+            </tr>`).join("")
+        : `<tr><td colspan="6" style="text-align:center; color:#64748b;">No matching records found.</td></tr>`;
+    }
+
+    searchInput.addEventListener("input", renderTable);
+    typeFilter.addEventListener("change", renderTable);
+    renderTable();
+  </script>
+</body>
+</html>
